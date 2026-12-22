@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf9f3" />
+    <title>Bluenoise</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2711%27 fill=%27%23b9452e%27/%3E%3C/svg%3E"
+    />
+    <!-- styles -->
+  </head>
+  <body class="studio">
+    <header class="masthead">
+      <a class="wordmark" href="./" aria-label="Bluenoise home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        bluenoise
+      </a>
+    </header>
+    <main class="picture" aria-label="Stippling studio">
+      <canvas
+        id="output"
+        tabindex="0"
+        aria-describedby="viewHelp"
+        width="1600"
+        height="1200"
+        aria-label="Animated stippling"
+      ></canvas>
+      <span hidden id="viewHelp">
+        Drag to orbit a scene. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Press Home
+        to reset and R to turn.
+      </span>
+      <div id="loading" role="status">Drawing…</div>
+      <figure class="source-preview" hidden>
+        <canvas id="sourcePreview" aria-label="Original source image"></canvas>
+        <figcaption>Source</figcaption>
+      </figure>
+    </main>
+    <nav id="frameTools" aria-label="View controls">
+      <button
+        id="turn"
+        class="tool"
+        aria-label="Turntable"
+        aria-keyshortcuts="R"
+        aria-pressed="false"
+        title="Turntable · R"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M6 14C0 12 0 6 10 6s10 6 4 8M3 14h3v-3M10 3v14" />
+        </svg>
+      </button>
+      <button
+        id="homeView"
+        class="tool"
+        aria-label="Reset view"
+        aria-keyshortcuts="Home"
+        title="Reset view · Home"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 7V3h4m6 0h4v4M3 13v4h4m6 0h4v-4" />
+          <circle cx="10" cy="10" r="3.5" />
+        </svg>
+      </button>
+      <button id="farther" class="tool" aria-label="Zoom out" title="Zoom out · −">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" /></svg>
+      </button>
+      <span id="magnification">1×</span>
+      <button id="closer" class="tool" aria-label="Zoom in" title="Zoom in · +">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" /></svg>
+      </button>
+    </nav>
+    <div class="corner">
+      <nav class="toolbar" aria-label="Studio controls">
+        <button
+          id="camera"
+          class="tool"
+          aria-pressed="false"
+          aria-label="Camera"
+          aria-keyshortcuts="C"
+          aria-describedby="cameraTip"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 6h3l1.5-2h5L14 6h3v11H3z" />
+            <circle cx="10" cy="11" r="3" />
+          </svg>
+          <span class="tool-tip" role="tooltip" id="cameraTip">Camera · C</span>
+        </button>
+        <button
+          id="pause"
+          class="tool is-frozen"
+          aria-label="Play"
+          aria-keyshortcuts="Space"
+          aria-describedby="pauseTip"
+        >
+          <span class="pause-symbol" aria-hidden="true"></span>
+          <span class="tool-tip" role="tooltip" id="pauseTip">Play · Space</span>
+        </button>
+        <button
+          id="hot"
+          class="tool"
+          aria-pressed="false"
+          disabled
+          aria-label="Hot mode"
+          aria-describedby="hotTip"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5 15c-3-4 4-6 1-10m4 10c-3-4 4-6 1-10m4 10c-3-4 4-6 1-10" />
+          </svg>
+          <span class="tool-tip" role="tooltip" id="hotTip">Hot · Keep dots moving</span>
+        </button>
+        <button
+          id="polarityToggle"
+          class="tool"
+          aria-pressed="false"
+          aria-label="Light on dark"
+          aria-describedby="polarityToggleTip"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="4" />
+            <path
+              d="M10 1v2M10 17v2M1 10h2M17 10h2M3.6 3.6 5 5M15 15l1.4 1.4M3.6 16.4 5 15M15 5l1.4-1.4"
+            />
+          </svg>
+          <span class="tool-tip" role="tooltip" id="polarityToggleTip">Light on dark</span>
+        </button>
+        <button
+          id="settingsToggle"
+          class="tool"
+          aria-expanded="false"
+          aria-controls="settings"
+          aria-label="Settings"
+          aria-keyshortcuts="S"
+          aria-describedby="settingsToggleTip"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 6h14M3 14h14" />
+            <path d="M7 3v6M13 11v6" />
+          </svg>
+          <span class="tool-tip" role="tooltip" id="settingsToggleTip">Settings · S</span>
+        </button>
+      </nav>
+      <aside id="settings" hidden aria-label="Settings">
+        <div class="panel-heading">
+          <h1 tabindex="-1">Settings</h1>
+          <button id="upload" class="plain" aria-keyshortcuts="O">Open file…</button>
+          <input type="file" id="file" accept="video/*,image/*" hidden />
+          <button id="closeSettings" class="tool" aria-label="Close settings">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+          </button>
+        </div>
+        <div class="panel-body">
+          <div class="preset-strip">
+            <label for="scene">Scene</label>
+            <div class="preset-row">
+              <select id="scene">
+                <option disabled hidden value="">Choose scene</option>
+              </select>
+              <button class="plain" id="demo" hidden>Return</button>
+            </div>
+          </div>
+          <div class="preset-strip">
+            <label for="preset">Preset</label>
+            <div class="preset-row">
+              <select id="preset"></select>
+              <button
+                id="managePresets"
+                class="plain"
+                aria-expanded="false"
+                aria-controls="presetEditor"
+              >
+                Manage
+              </button>
+            </div>
+            <form id="presetEditor" hidden>
+              <label for="presetName">Preset name</label>
+              <input id="presetName" type="text" maxlength="64" required autocomplete="off" />
+              <div class="preset-actions">
+                <button class="plain" type="submit">Save new</button>
+                <button class="plain" type="submit" id="updatePreset" hidden>Update</button>
+                <button class="plain" type="button" id="deletePreset" hidden>Delete</button>
+              </div>
+            </form>
+          </div>
+          <div class="sliders print-controls">
+            <label for="count">
+              Dot budget
+              <output id="countValue">100,000</output>
+            </label>
+            <input id="count" type="range" min="2000" max="250000" step="1000" value="100000" />
+            <label for="markSize">
+              Dot size
+              <output id="markSizeValue">100%</output>
+            </label>
+            <input id="markSize" type="range" min="75" max="170" step="5" value="100" />
+            <label for="ink">
+              <span id="markLabel">Ink</span>
+              <output id="inkValue">100%</output>
+            </label>
+            <input id="ink" type="range" min="50" max="140" step="5" value="100" />
+            <div class="select-row">
+              <label for="detailSize">Detail</label>
+              <select id="detailSize">
+                <option value="512">512 × 384</option>
+                <option value="768" selected>768 × 576</option>
+                <option value="1024">1024 × 768</option>
+                <option value="1536">1536 × 1152</option>
+              </select>
+            </div>
+          </div>
+          <details class="tray-group" id="imageGroup">
+            <summary>Tone</summary>
+            <section class="tone-panel" aria-label="Tone mapping">
+              <div class="tone-heading">
+                <h2>Luminance</h2>
+                <div class="tone-actions">
+                  <button id="autoTone" class="plain" title="Adjust once for this image">Auto</button>
+                  <button
+                    id="resetTone"
+                    class="plain"
+                    data-edited="false"
+                    aria-label="Reset tone adjustments"
+                    title="Reset all tonal adjustments"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+              <p id="autoToneStatus" class="auto-tone-status" role="status" hidden></p>
+              <canvas
+                id="histogram"
+                width="512"
+                height="156"
+                role="img"
+                aria-label="Luminance histogram"
+              ></canvas>
+              <div class="histogram-key">
+                <span class="hist-source">Source</span>
+                <span class="hist-adjusted">Adjusted</span>
+              </div>
+              <div class="histogram-ends">
+                <output id="blackReadout" title="Adjusted pixels in the darkest luminance bin">
+                  Black —
+                </output>
+                <output id="whiteReadout" title="Adjusted pixels in the brightest luminance bin">
+                  White —
+                </output>
+              </div>
+              <div class="sliders tone-sliders">
+                <label for="exposure">
+                  Exposure
+                  <output id="exposureValue">0.0 EV</output>
+                </label>
+                <input id="exposure" type="range" min="-3" max="3" step="0.1" value="0" />
+                <label for="contrast">
+                  Contrast
+                  <output id="contrastValue">0</output>
+                </label>
+                <input id="contrast" type="range" min="-100" max="100" step="1" value="0" />
+                <label for="highlights">
+                  Highlights
+                  <output id="highlightsValue">0</output>
+                </label>
+                <input id="highlights" type="range" min="-100" max="100" step="1" value="0" />
+                <label for="shadows">
+                  Shadows
+                  <output id="shadowsValue">0</output>
+                </label>
+                <input id="shadows" type="range" min="-100" max="100" step="1" value="0" />
+                <label for="whites">
+                  Whites
+                  <output id="whitesValue">0</output>
+                </label>
+                <input id="whites" type="range" min="-100" max="100" step="1" value="0" />
+                <label for="blacks">
+                  Blacks
+                  <output id="blacksValue">0</output>
+                </label>
+                <input id="blacks" type="range" min="-100" max="100" step="1" value="0" />
+                <label for="colorSeparation">
+                  Color separation
+                  <output id="colorSeparationValue">0%</output>
+                </label>
+                <input
+                  id="colorSeparation"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value="0"
+                  aria-describedby="colorMixStatus"
+                />
+              </div>
+              <div id="colorMixFooter" class="color-mix-footer" hidden>
+                <p id="colorMixStatus">Refit samples the current frame.</p>
+                <button
+                  id="refitColor"
+                  class="plain"
+                  disabled
+                  title="Learn a new color mix from the current frame"
+                >
+                  Refit
+                </button>
+              </div>
+            </section>
+          </details>
+          <details class="tray-group" id="visualizationGroup">
+            <summary>Display</summary>
+            <div class="toggles">
+              <label>
+                <input type="checkbox" id="lightMode" aria-describedby="polarityHint" />
+                Light on dark
+              </label>
+              <p id="polarityHint" class="polarity-hint">Ink follows darkness.</p>
+              <label>
+                <input type="checkbox" id="showVoronoi" title="Show the nearest dot to each point." />
+                Voronoi mesh
+              </label>
+              <label>
+                <input type="checkbox" id="showOrientation" aria-describedby="orientationHint" />
+                Color by orientation
+              </label>
+              <p id="orientationHint" class="polarity-hint" hidden>
+                Hue repeats every 60°. Stronger alignment gives deeper color.
+              </p>
+              <label>
+                <input type="checkbox" id="showSource" />
+                Show source
+              </label>
+              <label>
+                <input type="checkbox" id="mirror" checked />
+                Mirror camera
+              </label>
+            </div>
+          </details>
+          <details class="tray-group" id="motionGroup">
+            <summary>Motion</summary>
+            <div id="mixingControls" hidden>
+              <div class="sliders">
+                <label for="mixingAmount">
+                  Motion
+                  <output id="mixingAmountValue">40%</output>
+                </label>
+                <input id="mixingAmount" type="range" min="0" max="100" step="1" value="40" />
+              </div>
+              <div class="select-row">
+                <label for="mixingFriction">Momentum</label>
+                <select id="mixingFriction">
+                  <option value="0" selected>Settle</option>
+                  <option value=".3">Gentle</option>
+                  <option value=".12">Balanced</option>
+                  <option value=".03">Persistent</option>
+                  <option value=".01">Long</option>
+                </select>
+              </div>
+              <div class="toggles">
+                <label>
+                  <input type="checkbox" id="smoothMixing" checked />
+                  Smooth display
+                </label>
+              </div>
+              <p class="hint">Smooth display adds a short delay between the source and the dots.</p>
+            </div>
+            <div id="optimizerControls">
+              <div class="sliders">
+                <label for="rounds">
+                  Refinement
+                  <output id="roundsValue">2 / 4</output>
+                </label>
+                <input id="rounds" type="range" min="1" max="4" step="1" value="2" />
+              </div>
+              <div class="toggles">
+                <label>
+                  <input type="checkbox" id="blueNoise" checked />
+                  Refine still frames
+                </label>
+              </div>
+            </div>
+            <button id="reset" class="plain redistribute">Redistribute dots</button>
+          </details>
+          <details class="tray-group">
+            <summary>Performance</summary>
+            <dl class="diagnostics">
+              <div>
+                <dt>Frame rate</dt>
+                <dd>
+                  <b id="fps">—</b>
+                  / s
+                </dd>
+              </div>
+              <div>
+                <dt>Compute</dt>
+                <dd>
+                  <b id="ms">—</b>
+                  ms
+                </dd>
+              </div>
+              <div>
+                <dt>Dots</dt>
+                <dd id="dotReadout">—</dd>
+              </div>
+              <div>
+                <dt>Mass error</dt>
+                <dd id="capacity">—</dd>
+              </div>
+              <div>
+                <dt>Backend</dt>
+                <dd id="backend">—</dd>
+              </div>
+            </dl>
+            <p class="hint" id="gpuStatus" role="status">Starting GPU…</p>
+          </details>
+          <p class="privacy">Files and camera images stay on this device.</p>
+        </div>
+        <div class="export-actions" role="group" aria-label="Save print">
+          <span>Save</span>
+          <button id="save" class="plain" aria-label="Save PNG" disabled>
+            PNG
+            <span>4096 × 3072</span>
+          </button>
+          <button id="saveSvg" class="plain" aria-label="Save SVG" disabled>SVG</button>
+        </div>
+      </aside>
+    </div>
+    <footer class="caption">
+      <label id="sceneCaption"><select id="quickScene" aria-label="Quick scene"></select></label>
+      <span id="sourceName" hidden></span>
+      <span id="liveIndicator" aria-label="Animated" hidden></span>
+    </footer>
+    <a
+      class="paper-credit"
+      href="https://www.geometry.caltech.edu/pubs/dGBOD12.pdf"
+      target="_blank"
+      rel="noopener noreferrer"
+      title="de Goes et al., 2012 · PDF, opens in a new tab"
+    >
+      <span>Blue Noise through Optimal Transport</span>
+      <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+        <path d="M2 10 10 2M2 2h8v8" fill="none" stroke="currentColor" />
+      </svg>
+    </a>
+    <p id="sourceHint" class="notice" role="status" hidden></p>
+    <video id="video" playsinline muted hidden></video>
+    <!-- scene -->
+    <!-- studio -->
+  </body>
+</html>
