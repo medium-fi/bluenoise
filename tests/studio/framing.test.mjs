@@ -116,10 +116,10 @@ test('the plate curve preserves paper and clears on the next scene', () => {
   }
 });
 
-test('a close crop keeps the eye in frame through the song, turns and dip', () => {
+test('a close crop keeps the eye in frame through the song, turns and dip', async () => {
   const stage = new Stage({});
   const entry = scenes[0];
-  const model = (stage.model = entry.create());
+  const model = (stage.model = await entry.create());
   try {
     const eye = model.scene.getObjectByName('Near eye');
     const close = [0.212, -0.095, 3.08, 0.22, 0.241, 0.012];
@@ -151,10 +151,10 @@ test('a close crop keeps the eye in frame through the song, turns and dip', () =
   }
 });
 
-test('front and back keep the bill and both halves of the tail in frame during the song', () => {
+test('front and back keep the bill and both halves of the tail in frame during the song', async () => {
   const stage = new Stage({});
   const entry = scenes[0];
-  const model = (stage.model = entry.create());
+  const model = (stage.model = await entry.create());
   try {
     const parts = [];
     model.scene.traverse((part) => {

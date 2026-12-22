@@ -77,14 +77,27 @@ function syncScenePickers() {
   $('sourceName').hidden = demo;
   $('sceneCaption').hidden = !demo;
 }
+const loading = $('loading');
+const progress = $('progress');
+function setProgress(percent) {
+  progress.setAttribute('aria-valuenow', Math.round(percent));
+  progress.style.setProperty('--fraction', percent / 100);
+}
+function buildProgress(fraction) {
+  setProgress(10 + 70 * fraction);
+  // Give the browser a turn to paint and handle input between batches.
+  return globalThis.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0));
+}
 async function loadScene(entry) {
   scenePicker.disabled = quickScene.disabled = true;
   scenePicker.value = quickScene.value = entry.id;
   try {
+    setProgress(10);
     stage ??= await Stage.create();
     if (closing) return;
-    await stage.set(entry.create);
+    await stage.set(entry.create, buildProgress);
     if (closing) return;
+    setProgress(95);
     currentScene = entry;
     stage.model.setPolarity?.(look.lightMode);
     captureTone.set(entry.captureTone);
@@ -97,7 +110,7 @@ async function loadScene(entry) {
   } catch (error) {
     console.error('Scene:', error);
     if (source === 'demo') {
-      $('loading').hidden = true;
+      loading.hidden = true;
       showNotice('Could not load ' + entry.name + '. Try another scene or open a file.');
     }
   } finally {
@@ -250,7 +263,7 @@ try {
     () => Math.min(3200, Math.max(1600, Math.round(4.5 * Math.sqrt(look.count))))
   );
 } catch (error) {
-  $('loading').textContent = error.message;
+  loading.textContent = error.message;
 }
 canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
@@ -294,7 +307,7 @@ function reset({ preserve = false, preserveCapture = false } = {}) {
   lastDispatch = 0;
   lastVideoTime = -1;
   dirty = true;
-  $('loading').hidden = !!latestDots;
+  loading.hidden = !!latestDots;
   const width = mode === 'lloyd' ? 256 : look.detailSize;
   // The analysis canvas still holds the raw held frame. Resize that exact
   // capture if the new look asks for a different working resolution.
@@ -336,8 +349,8 @@ worker.onmessage = ({ data }) => {
     resetPresentation();
     paused = true;
     updatePause();
-    $('loading').hidden = false;
-    $('loading').textContent = 'Rendering stopped: ' + data.message;
+    loading.hidden = false;
+    loading.textContent = 'Rendering stopped: ' + data.message;
     return;
   }
   if (data.type === 'ready') {
@@ -365,7 +378,10 @@ worker.onmessage = ({ data }) => {
   latestVoronoi = data.voronoi ? new Float32Array(data.voronoi) : null;
   nominalRadius = data.radius;
   latestRadius = (nominalRadius * look.markSize) / 100;
-  $('loading').hidden = true;
+  if (!loading.hidden) {
+    setProgress(100);
+    loading.hidden = true;
+  }
   const now = performance.now();
   activePreview?.record(now - data.capturedAt);
   activePreview = null;
@@ -423,8 +439,8 @@ worker.onmessage = ({ data }) => {
 worker.onerror = () => {
   busy = false;
   ready = false;
-  $('loading').hidden = false;
-  $('loading').textContent =
+  loading.hidden = false;
+  loading.textContent =
     'The rendering worker could not start. Open this app through localhost (npm run dev).';
 };
 
@@ -443,6 +459,7 @@ function drawSource(width = analysis.width) {
       console.error('Scene rendering:', error);
       stage.dispose();
       stage = currentScene = null;
+      loading.hidden = true;
       syncScenePickers();
       showNotice('The scene renderer stopped. Camera and Open file are still available.');
       return false;

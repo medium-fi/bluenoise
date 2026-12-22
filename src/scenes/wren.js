@@ -98,18 +98,22 @@ export function plateTime(seconds) {
   }
   return 15;
 }
-export function wren() {
+export async function wren(progress) {
   const scene = new T.Scene();
   scene.background = new T.Color(24, 24, 24);
   const camera = new T.OrthographicCamera(-3.43, 3.43, 2.5725, -2.5725, 0.08, 75);
   const [keel, torso] = pivot(scene, 'Keel', -0.05, 0.03, 0);
   const mantle = new T.Group();
   torso.add(mantle);
+  // Approximate shares of build time, with the longest stretch split by texture tile.
   const fold = body(mantle);
+  await progress?.(0.15);
   const [neck, skull] = pivot(torso, 'Neck', 1.025, 1.32, 0);
   const breathe = bindNeck(mantle, neck, fold);
   const face = head(skull);
-  const fly = flight(torso);
+  await progress?.(0.25);
+  const fly = await flight(torso, (fraction) => progress?.(0.25 + 0.4 * fraction));
+  await progress?.(0.8);
   const sway = perch(scene);
   // Low sun across the shoulder and pad. The fill keeps the far wing
   // and the two fruit distinct when the camera turns behind the bird.

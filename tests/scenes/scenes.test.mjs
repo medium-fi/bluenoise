@@ -13,8 +13,8 @@ test('the studio opens on the wren and offers four scenes, each initially still'
 });
 
 for (const { id, create, start = 0 } of scenes) {
-  test(`${id} builds, animates and releases its meshes`, () => {
-    const model = create();
+  test(`${id} builds, animates and releases its meshes`, async () => {
+    const model = await create();
     const { scene, camera } = model;
     const resources = new Set();
     try {
@@ -44,6 +44,26 @@ for (const { id, create, start = 0 } of scenes) {
     assert.equal(resources.size, 0);
   });
 }
+
+test('the wren yields between build steps and finishes before shader compilation', async () => {
+  const steps = [];
+  const stage = new Stage({
+    async compileAsync() {
+      assert.equal(steps.at(-1), 1);
+    },
+    dispose() {},
+  });
+  try {
+    await stage.set(scenes[0].create, async (fraction) => {
+      assert.ok(fraction > (steps.at(-1) ?? 0) && fraction <= 1);
+      await new Promise((resolve) => setImmediate(resolve));
+      steps.push(fraction);
+    });
+    assert.ok(steps.length > 1);
+  } finally {
+    stage.dispose();
+  }
+});
 
 test('a failed scene switch releases the candidate and keeps the previous model', async () => {
   const released = [];

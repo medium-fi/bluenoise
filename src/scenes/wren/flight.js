@@ -76,7 +76,7 @@ function tailPigment(plan, rank, u, a, barb, grain) {
 
 // The pattern follows individual barbs, each inclined towards the tip of
 // the feather. The paired vanes have independent edges, wear and barring.
-function plumage() {
+async function plumage(progress) {
   const w = 128,
     h = 384,
     width = columns * w,
@@ -203,6 +203,7 @@ function plumage() {
           const split = hash(id + 613) > (k === fan ? 0.974 : 0.95) && r > 0.35 + 0.39 * grit;
           data[o + 3] = r > tear || split ? 0 : 255;
         }
+    await progress?.((tile + 1) / columns);
   }
   const map = new THREE.DataTexture(data, width, height);
   map.colorSpace = THREE.SRGBColorSpace;
@@ -235,9 +236,9 @@ function depth(px, py) {
   return mix(base, support, (1 - smooth(692, 791, px)) * smooth(334, 428, py));
 }
 
-export function flight(parent) {
+export async function flight(parent, progress) {
   const mat = new THREE.MeshStandardMaterial({
-    map: plumage(),
+    map: await plumage(progress),
     side: THREE.DoubleSide,
     alphaTest: 0.47,
     vertexColors: true,

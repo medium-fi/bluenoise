@@ -4,8 +4,8 @@ import { wren } from '../../src/scenes/wren.js';
 import { releaseScene } from '../../src/scenes/stage.js';
 import { Vector3 } from 'three/webgpu';
 
-test('the wren uses procedural surfaces, bends at the throat, and keeps its feet fixed', () => {
-  const model = wren(),
+test('the wren uses procedural surfaces, bends at the throat, and keeps its feet fixed', async () => {
+  const model = await wren(),
     { scene, camera } = model;
   try {
     const parts = [],
@@ -52,8 +52,8 @@ test('the wren uses procedural surfaces, bends at the throat, and keeps its feet
   }
 });
 
-test('the fan closes into the perched pose and the cactus follows the selected season', () => {
-  const model = wren();
+test('the fan closes into the perched pose and the cactus follows the selected season', async () => {
+  const model = await wren();
   try {
     const { scene } = model;
     const tail = scene.getObjectByName('Rectrices');
@@ -101,8 +101,8 @@ test('the fan closes into the perched pose and the cactus follows the selected s
   }
 });
 
-test('individual rectrices, moving scapulars and fully modeled spine clusters', () => {
-  const model = wren();
+test('individual rectrices, moving scapulars and fully modeled spine clusters', async () => {
+  const model = await wren();
   try {
     const tails = [],
       shoulders = [];
@@ -166,8 +166,8 @@ test('individual rectrices, moving scapulars and fully modeled spine clusters', 
   }
 });
 
-test('the feather tips lift in sequence and scrubbing reproduces the pose', () => {
-  const model = wren();
+test('the feather tips lift in sequence and scrubbing reproduces the pose', async () => {
+  const model = await wren();
   try {
     const mantle = model.scene.getObjectByName('Median and lesser coverts');
     const g = mantle.geometry;

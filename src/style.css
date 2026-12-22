@@ -256,6 +256,21 @@ button,
   font: 12px/1.55 var(--mono);
   max-width: 30em;
 }
+#progress {
+  display: block;
+  width: 128px;
+  height: 2px;
+  background: var(--line);
+}
+#progress::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--fraction, 0.04));
+  transition: transform 200ms ease-out;
+}
 #frameTools {
   position: absolute;
   bottom: var(--foot);
@@ -894,6 +909,13 @@ input[type='range']:is(:active, :focus-visible) {
   }
 }
 @media (forced-colors: active) {
+  #progress {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+  #progress::before {
+    background: Highlight;
+  }
   #settings select {
     appearance: auto;
     background: none;

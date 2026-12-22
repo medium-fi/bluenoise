@@ -35,10 +35,11 @@ export class Stage {
     this.canvas = renderer.domElement;
     this.lastTime = NaN;
   }
-  async set(factory) {
-    const model = factory();
+  async set(factory, progress) {
+    const model = await factory(progress);
     const { toneMapping, toneMappingExposure } = this.renderer;
     try {
+      await progress?.(1);
       this.renderer.toneMapping = model.toneMapping ?? THREE.NoToneMapping;
       this.renderer.toneMappingExposure = model.exposure ?? 1;
       model.update(0);

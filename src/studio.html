@@ -31,7 +31,9 @@
         Drag to orbit a scene. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Press Home
         to reset and R to turn.
       </span>
-      <div id="loading" role="status">Drawing…</div>
+      <div id="loading" role="status">
+        <span id="progress" role="progressbar" aria-label="Drawing" aria-valuenow="4"></span>
+      </div>
       <figure class="source-preview" hidden>
         <canvas id="sourcePreview" aria-label="Original source image"></canvas>
         <figcaption>Source</figcaption>
