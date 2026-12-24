@@ -20,3 +20,11 @@ One answer comes from [optimal transport](https://www.geometry.caltech.edu/BlueN
 [*Blue Noise through Optimal Transport*](https://www.geometry.caltech.edu/BlueNoise/)<br>
 Fernando de Goes, Katherine Breeden, Victor Ostromoukhov and Mathieu Desbrun<br>
 SIGGRAPH Asia 2012
+
+### Related work
+
+- [*Video Stippling*](https://arxiv.org/abs/1011.6049) — Thomas Houit and Frank Nielsen (2010)
+- [*Weighted Linde–Buzo–Gray Stippling*](https://graphics.uni-konstanz.de/publikationen/Deussen2017LindeBuzoGray/index.html) — Oliver Deussen, Marc Spicker and Qian Zheng (2017)<br>
+  [TouchDesigner implementation](https://dirt.design/portfolio/weighted-linde-buzo-gray-stippling/) — David Braun (2019)
+- [*Linear-Time Transport with Rectified Flows*](https://perso.liris.cnrs.fr/david.coeurjolly/publication/rectflow-25/) — Khoa Do, David Coeurjolly, Pooran Memari and Nicolas Bonneel (2025)
+- [*Shadercam*](https://github.com/tomjohndesign/shadercam) — Tom Johnson
