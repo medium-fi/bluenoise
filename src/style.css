@@ -82,7 +82,7 @@ svg {
   flex: none;
 }
 button,
-.paper-credit {
+.credits a {
   transition:
     color 120ms,
     background-color 120ms;
@@ -321,7 +321,7 @@ button,
   color: var(--secondary);
 }
 .caption,
-.paper-credit {
+.credits {
   position: absolute;
   bottom: var(--foot);
   display: flex;
@@ -375,11 +375,26 @@ button,
   padding: 0 17px 0 1px;
   field-sizing: content;
 }
-.paper-credit {
+.credits {
   right: var(--right);
+  gap: 6px;
+}
+.credits a {
+  display: inline-flex;
+  height: 100%;
+  align-items: center;
   gap: 7px;
 }
-.editing .paper-credit {
+.repository {
+  justify-content: center;
+  flex: 0 0 44px;
+  margin-right: -12px;
+}
+.repository:hover,
+.repository:focus-visible {
+  color: var(--ink);
+}
+.editing .credits {
   display: none;
 }
 .notice {
@@ -734,8 +749,16 @@ input[type='range']:is(:active, :focus-visible) {
     transform: none;
   }
 }
+@media (min-width: 741px) and (max-width: 940px) and (min-height: 541px) {
+  .studio:not(.editing) #frameTools {
+    left: min(50%, calc(100% - var(--right) - 424px));
+  }
+  .studio:not(.editing) .caption {
+    max-width: calc(100% - var(--left) - var(--right) - 545px);
+  }
+}
 @media (max-width: 860px) {
-  .paper-credit {
+  .credits {
     font-size: 10px;
   }
 }
@@ -770,10 +793,17 @@ input[type='range']:is(:active, :focus-visible) {
   }
   .caption,
   .editing .caption {
-    bottom: calc(var(--foot) + 22px);
+    bottom: calc(var(--foot) + 34px);
   }
-  .paper-credit {
+  .caption,
+  #quickScene,
+  .credits {
     height: 34px;
+  }
+  #sceneCaption::after {
+    top: 12px;
+  }
+  .credits {
     right: auto;
     left: var(--left);
   }
@@ -791,9 +821,13 @@ input[type='range']:is(:active, :focus-visible) {
     right: var(--reserved);
   }
 }
-@media (max-width: 505px) {
+@media (max-width: 565px) {
   .studio {
     --base: calc(var(--foot) + 120px);
+  }
+  .credits {
+    right: var(--right);
+    justify-content: space-between;
   }
   #frameTools {
     left: 50%;
@@ -864,7 +898,7 @@ input[type='range']:is(:active, :focus-visible) {
   .export-actions {
     min-height: 44px;
   }
-  .paper-credit {
+  .credits {
     display: none;
   }
   .caption,
